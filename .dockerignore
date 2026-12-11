@@ -1,0 +1,14 @@
+**/.git
+**/.vs
+**/bin
+**/obj
+**/node_modules
+**/dist
+**/TestResults
+**/.local-storage
+**/.env
+**/.env.*
+!**/.env.example
+**/docs
+**/*.md
+!README.md

@@ -1,0 +1,33 @@
+﻿{
+  "$schema": "https://json.schemastore.org/launchsettings.json",
+  "profiles": {
+    "http": {
+      "commandName": "Project",
+      "dotnetRunMessages": true,
+      "launchBrowser": true,
+      "launchUrl": "swagger",
+      "applicationUrl": "http://localhost:5080",
+      "environmentVariables": {
+        "ASPNETCORE_ENVIRONMENT": "Development",
+        "Jwt__SigningKey": "LOCAL_DEV_ONLY_CHANGE_ME_32CHARS_MIN_KEY!",
+        "AdminBootstrap__Email": "admin@procuremind.local",
+        "AdminBootstrap__Password": "ChangeMe_Admin!234",
+        "AdminBootstrap__FirstName": "System",
+        "AdminBootstrap__LastName": "Administrator"
+      }
+    },
+    "https": {
+      "commandName": "Project",
+      "dotnetRunMessages": true,
+      "launchBrowser": true,
+      "launchUrl": "swagger",
+      "applicationUrl": "https://localhost:7080;http://localhost:5080",
+      "environmentVariables": {
+        "ASPNETCORE_ENVIRONMENT": "Development",
+        "Jwt__SigningKey": "LOCAL_DEV_ONLY_CHANGE_ME_32CHARS_MIN_KEY!",
+        "AdminBootstrap__Email": "admin@procuremind.local",
+        "AdminBootstrap__Password": "ChangeMe_Admin!234"
+      }
+    }
+  }
+}

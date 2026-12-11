@@ -1,0 +1,59 @@
+## .NET
+bin/
+obj/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+.vs/
+*.DotSettings.user
+
+## Node / Frontend
+node_modules/
+dist/
+dist-ssr/
+*.local
+.npm
+.vite/
+
+## Environment / secrets
+.env
+.env.*
+!.env.example
+appsettings.*.local.json
+**/secrets.json
+
+## IDE
+.idea/
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+
+## OS
+Thumbs.db
+Desktop.ini
+.DS_Store
+
+## Logs / test / coverage
+*.log
+TestResults/
+coverage/
+*.trx
+*.coverage
+*.coveragexml
+
+## Docker / local storage
+.local-storage/
+*.mdf
+*.ldf
+
+## Tooling
+.tools/
+
+## Local planning notes (keep out of GitHub)
+docs/PRD.md
+docs/writing-block.md
+
+## Agent / tool folders
+.freebuff/
+.cloud-attachments/

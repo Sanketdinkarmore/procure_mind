@@ -1,0 +1,66 @@
+services:
+  sqlserver:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    container_name: procuremind-sql
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_SA_PASSWORD: "${MSSQL_SA_PASSWORD:-Your_strong_Password123}"
+    ports:
+      - "${SQL_PORT:-1433}:1433"
+    volumes:
+      - procuremind_sql_data:/var/opt/mssql
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "/opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P \"$${MSSQL_SA_PASSWORD}\" -C -Q \"SELECT 1\" || exit 1"
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+
+  api:
+    build:
+      context: ./backend
+      dockerfile: src/ProcureMind.API/Dockerfile
+    container_name: procuremind-api
+    depends_on:
+      sqlserver:
+        condition: service_healthy
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ASPNETCORE_URLS: http://+:8080
+      ConnectionStrings__DefaultConnection: "Server=sqlserver,1433;Database=ProcureMind;User Id=sa;Password=${MSSQL_SA_PASSWORD:-Your_strong_Password123};TrustServerCertificate=True;Encrypt=False"
+      Frontend__AllowedOrigins__0: http://localhost:5173
+      Frontend__BaseUrl: http://localhost:5173
+      Jwt__SigningKey: "${Jwt__SigningKey:-LOCAL_DEV_ONLY_CHANGE_ME_32CHARS_MIN_KEY!}"
+      AdminBootstrap__Email: "${AdminBootstrap__Email:-admin@procuremind.local}"
+      AdminBootstrap__Password: "${AdminBootstrap__Password:-ChangeMe_Admin!234}"
+      Storage__Provider: Local
+      Storage__Local__RootPath: /app/storage
+      AI__PrimaryProvider: "${AI__PrimaryProvider:-Groq}"
+      AI__Groq__ApiKey: "${AI__Groq__ApiKey:-}"
+      AI__Gemini__ApiKey: "${AI__Gemini__ApiKey:-}"
+      AI__OpenRouter__ApiKey: "${AI__OpenRouter__ApiKey:-}"
+    ports:
+      - "${API_PORT:-5080}:8080"
+    volumes:
+      - ./.local-storage:/app/storage
+    profiles:
+      - full
+
+  web:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: procuremind-web
+    depends_on:
+      - api
+    ports:
+      - "${WEB_PORT:-5173}:80"
+    profiles:
+      - full
+
+volumes:
+  procuremind_sql_data:
