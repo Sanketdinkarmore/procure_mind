@@ -1,16 +1,23 @@
 import { useState, type FormEvent } from 'react'
-import { Link, Navigate, useNavigate } from 'react-router-dom'
+import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom'
 import { ApiError } from '../../lib/api'
 import { PasswordInput } from '../../components/PasswordInput'
 import { useAuth } from './AuthContext'
 
+// Build-time value from the server .env (DEMO_DATA_PASSWORD, passed as a Docker build
+// arg). Empty means no prefill, so no password is shipped in the bundle.
+const DEMO_PASSWORD = (import.meta.env.VITE_DEMO_PASSWORD as string | undefined) ?? ''
+
 export function LoginPage() {
   const { login, isAuthenticated } = useAuth()
   const navigate = useNavigate()
-  // Demo account for the public site. No password is pre-filled, and the default
-  // administrator is never shown. Set DemoData__Password when seeding the demo data.
-  const [email, setEmail] = useState('demo.procurement@procuremind.local')
-  const [password, setPassword] = useState('')
+  const [searchParams] = useSearchParams()
+  // Demo account for the public site. The landing page links here with ?demo=1 and fills
+  // both fields; a plain /login keeps the password empty. The default administrator is
+  // never shown. Set DemoData__Password when seeding the demo data.
+  const demoRequested = searchParams.get('demo') === '1' && DEMO_PASSWORD.length > 0
+  const [email, setEmail] = useState('demo.admin@procuremind.local')
+  const [password, setPassword] = useState(demoRequested ? DEMO_PASSWORD : '')
   const [error, setError] = useState<string | null>(null)
   const [submitting, setSubmitting] = useState(false)
 

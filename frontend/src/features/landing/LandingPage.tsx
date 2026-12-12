@@ -810,7 +810,7 @@ export function LandingPage() {
                 {
                   title: 'Enter the shared demo company',
                   body: 'The demo company is one fictional organisation with requests, orders, receipts and invoices already in place. Demo sign-in details are shared with reviewers.',
-                  action: { label: 'Go to sign in', href: '/login' },
+                  action: { label: 'Enter the demo', href: '/login?demo=1' },
                 },
                 {
                   title: 'Use it with a real team',

@@ -10,7 +10,7 @@ Set these variables before starting the API (compose uses the names on the right
 | API configuration | Compose variable | Value |
 | --- | --- | --- |
 | `DemoData__Enabled` | `SEED_DEMO_DATA` | `true` |
-| `DemoData__Password` | `DEMO_DATA_PASSWORD` | a password for the four demo accounts |
+| `DemoData__Password` | `DEMO_DATA_PASSWORD` | a password for the five demo accounts |
 
 The seeder runs at startup, creates the dataset once, and skips itself when any vendor code
 starting with `DEMO-` already exists. Reset by removing the database volume
@@ -18,7 +18,7 @@ starting with `DEMO-` already exists. Reset by removing the database volume
 
 ## 2. Accounts
 
-All four demo accounts use `DemoData__Password`:
+All five demo accounts use `DemoData__Password`:
 
 | Email | Role | Use it to |
 | --- | --- | --- |
@@ -26,9 +26,21 @@ All four demo accounts use `DemoData__Password`:
 | `demo.manager@procuremind.local` | Department Manager | Approve the pending request |
 | `demo.procurement@procuremind.local` | Procurement Officer | Vendors, RFQs, comparisons, POs, receipts |
 | `demo.finance@procuremind.local` | Finance Officer | Invoices, matching, payments |
+| `demo.admin@procuremind.local` | Admin | Users, departments, approval rules, audit log, AI usage |
 
 The administrator comes from `AdminBootstrap__Email` / `AdminBootstrap__Password`; the
 development default is `admin@procuremind.local` / `ChangeMe_Admin!234`.
+
+### Demo sign-in prefill
+
+The landing page **Enter the demo** button opens `/login?demo=1` and fills the email and
+the password. The password is a build-time value, so it is inside the browser bundle:
+
+- Docker: `docker compose` passes `DEMO_DATA_PASSWORD` to the web build as
+  `VITE_DEMO_PASSWORD` (`docker-compose.prod.yml`, `frontend/Dockerfile`).
+- Local dev: put `VITE_DEMO_PASSWORD=<demo password>` in `frontend/.env.local`.
+
+With an empty value only the email is filled, and no password is shipped.
 
 ## 3. What the dataset contains
 

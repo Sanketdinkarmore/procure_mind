@@ -5,7 +5,8 @@
 #   ADMIN_EMAIL         first administrator account
 #   ADMIN_PASSWORD      its password
 #
-# Optional: JWT_ISSUER, JWT_AUDIENCE, WEB_PORT, AI__PrimaryProvider,
+# Optional: JWT_ISSUER, JWT_AUDIENCE, WEB_PORT, FRONTEND_BASE_URL,
+# AI__PrimaryProvider,
 # AI__Groq__ApiKey, AI__OpenRouter__ApiKey, AI__Gemini__ApiKey, Email__*.
 services:
   minio:
@@ -64,6 +65,7 @@ services:
       Jwt__Audience: "${JWT_AUDIENCE:-ProcureMind}"
       AdminBootstrap__Email: "${ADMIN_EMAIL:?set ADMIN_EMAIL}"
       AdminBootstrap__Password: "${ADMIN_PASSWORD:?set ADMIN_PASSWORD}"
+      Frontend__BaseUrl: "${FRONTEND_BASE_URL:-http://localhost}"
       AI__PrimaryProvider: "${AI__PrimaryProvider:-Groq}"
       AI__Groq__ApiKey: "${AI__Groq__ApiKey:-}"
       AI__OpenRouter__ApiKey: "${AI__OpenRouter__ApiKey:-}"
@@ -90,6 +92,9 @@ services:
     build:
       context: ./frontend
       dockerfile: Dockerfile
+      args:
+        # Read in the browser bundle, so it is public: the demo sign-in prefill.
+        VITE_DEMO_PASSWORD: "${DEMO_DATA_PASSWORD:-}"
     depends_on:
       - api
     ports:

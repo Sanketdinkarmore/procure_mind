@@ -46,25 +46,36 @@ public static class DemoDataSeeder
         var fileStorage = provider.GetRequiredService<IFileStorage>();
         var userManager = provider.GetRequiredService<UserManager<ApplicationUser>>();
 
+        // The password is read before the marker check below, so an install that already
+        // holds the demo dataset still gets the demo administrator account.
+        var password = configuration["DemoData:Password"];
+        if (string.IsNullOrWhiteSpace(password))
+        {
+            // Budgets are still ensured, so an upgraded install gets the spending limits
+            // the new checks rely on. No accounts or dataset are created without a password.
+            await EnsureBudgetsAsync(dbContext, cancellationToken);
+            await dbContext.SaveChangesAsync(cancellationToken);
+            logger.LogWarning(
+                "Demo dataset requested but DemoData:Password is empty; skipping. " +
+                "Set DemoData__Password to create the demo accounts.");
+            return;
+        }
+
         // Budgets are ensured even on an existing dataset, so an upgraded install gets
         // the spending limits the new checks rely on.
         await EnsureBudgetsAsync(dbContext, cancellationToken);
+
+        // The demo administrator opens the admin screens (users, audit log, AI usage,
+        // approval rules, departments) on the shared demo. It uses the demo password only.
+        await EnsureUserAsync(
+            userManager, "demo.admin@procuremind.local", "Alex", "Morgan", RoleNames.Admin, password);
 
         if (await dbContext.Vendors.AnyAsync(
                 vendor => vendor.VendorCode.StartsWith(MarkerPrefix),
                 cancellationToken))
         {
             await dbContext.SaveChangesAsync(cancellationToken);
-            logger.LogInformation("Demo dataset already present; budgets ensured, rest skipped.");
-            return;
-        }
-
-        var password = configuration["DemoData:Password"];
-        if (string.IsNullOrWhiteSpace(password))
-        {
-            logger.LogWarning(
-                "Demo dataset requested but DemoData:Password is empty; skipping. " +
-                "Set DemoData__Password to create the demo accounts.");
+            logger.LogInformation("Demo dataset already present; budgets and demo admin ensured, rest skipped.");
             return;
         }
 

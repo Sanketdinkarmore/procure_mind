@@ -18,7 +18,7 @@ you are allowed to see.
 When the stack is deployed (see [Deploy](#deploy)), the app answers at one address:
 
 ```
-https://procuremindai.duckdns.org
+https://procuremind-ai.duckdns.org
 ```
 
 The landing page is public. The working app is behind `/login` and needs an account.
@@ -118,15 +118,18 @@ database volume and start from an empty database.
 
 ### Step 3 — Sign in
 
-The administrator comes from `.env`:
+Sign in as the demo administrator:
 
 ```
-admin@procuremind.local
-ChangeMe_Admin!234
+demo.admin@procuremind.local
 ```
 
-Change it before you expose the app to the internet. With `DemoData__Enabled=true` these
-accounts use `DemoData__Password`:
+The password is the value of `DemoData__Password` (for example `Demo-Pass-2026`). The
+demo account opens every screen, including **Users**, departments, approval rules, the
+audit log and AI usage. The landing page **Enter the demo** button fills both fields for
+you.
+
+With `DemoData__Enabled=true` these accounts use the same `DemoData__Password`:
 
 | Email | Role |
 | --- | --- |
@@ -134,6 +137,7 @@ accounts use `DemoData__Password`:
 | `demo.manager@procuremind.local` | Department Manager |
 | `demo.procurement@procuremind.local` | Procurement Officer |
 | `demo.finance@procuremind.local` | Finance Officer |
+| `demo.admin@procuremind.local` | Admin |
 
 ### Step 4 — Use it
 

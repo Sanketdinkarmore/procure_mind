@@ -46,8 +46,9 @@ Docker names the containers `<folder>-<service>-1`, so on the server they are
   Copy the values when you fill in the server `.env.prod`. Never paste them into git or chat.
 
 > **DuckDNS name:** DuckDNS gives one label, not a path with dots.
-> `procuremind.ai.duckdns.org` is **not** possible. Use `procuremindai.duckdns.org`
-> or `procuremind-ai.duckdns.org`. The examples below use `procuremindai`.
+> `procuremind.ai.duckdns.org` is **not** possible. Use `procuremind-ai.duckdns.org`.
+> The examples below use `procuremind-ai`. Use the same name in `.env.prod`,
+> `FRONTEND_BASE_URL` and the nginx `server_name`.
 
 ## Step 1 — Push the code
 
@@ -209,7 +210,7 @@ docker version && docker compose version
 mkdir -p ~/duckdns
 cat > ~/duckdns/duck.sh <<'EOF'
 #!/bin/bash
-echo url="https://www.duckdns.org/update?domains=procuremindai&token=YOUR_DUCKDNS_TOKEN&ip=" | curl -k -o ~/duckdns/duck.log -K -
+echo url="https://www.duckdns.org/update?domains=procuremind-ai&token=YOUR_DUCKDNS_TOKEN&ip=" | curl -k -o ~/duckdns/duck.log -K -
 EOF
 chmod +x ~/duckdns/duck.sh
 ~/duckdns/duck.sh && cat ~/duckdns/duck.log     # expect: OK
@@ -220,7 +221,7 @@ crontab -l 2>/dev/null | { cat; echo "*/5 * * * * ~/duckdns/duck.sh >/dev/null 2
 Check DNS before you continue (must print the public IP):
 
 ```bash
-getent hosts procuremindai.duckdns.org
+getent hosts procuremind-ai.duckdns.org
 ```
 
 ## Step 5 — Clone and create the production environment file
@@ -266,6 +267,7 @@ S3_SECRET_ACCESS_KEY=<paste openssl output 3>
 S3_BUCKET=procuremind
 S3_REGION=us-east-1
 WEB_PORT=8080
+FRONTEND_BASE_URL=https://procuremind-ai.duckdns.org
 
 # --- optional AI providers (at least one for AI features) ----------------
 AI__PrimaryProvider=Groq
@@ -330,7 +332,7 @@ sudo nano /etc/nginx/sites-available/procuremind
 ```nginx
 server {
     listen 80;
-    server_name procuremindai.duckdns.org;
+    server_name procuremind-ai.duckdns.org;
 
     # Invoice and quotation uploads are capped at 25 MB in the API.
     client_max_body_size 30m;
@@ -359,19 +361,19 @@ sudo nginx -t && sudo systemctl reload nginx
 TLS (choose the HTTP → HTTPS redirect when certbot asks):
 
 ```bash
-sudo certbot --nginx -d procuremindai.duckdns.org
+sudo certbot --nginx -d procuremind-ai.duckdns.org
 sudo certbot renew --dry-run
 ```
 
 ## Step 8 — Verify the live site
 
 ```bash
-curl -s https://procuremindai.duckdns.org/health
-curl -sI https://procuremindai.duckdns.org/ | head -3
+curl -s https://procuremind-ai.duckdns.org/health
+curl -sI https://procuremind-ai.duckdns.org/ | head -3
 
 ADMIN_EMAIL='<ADMIN_EMAIL from .env.prod>' \
 ADMIN_PASSWORD='<ADMIN_PASSWORD from .env.prod>' \
-BASE_URL=https://procuremindai.duckdns.org \
+BASE_URL=https://procuremind-ai.duckdns.org \
 ./scripts/smoke-prod.sh
 ```
 

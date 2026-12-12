@@ -41,14 +41,17 @@ export function RootLayout() {
                 Sign in
               </Link>
             )}
-            <a
-              className="text-slate-700 hover:text-sky-800"
-              href="http://localhost:5080/swagger"
-              target="_blank"
-              rel="noreferrer"
-            >
-              API Docs
-            </a>
+            {/* Local Swagger only. The deployed site has no port 5080. */}
+            {import.meta.env.DEV ? (
+              <a
+                className="text-slate-700 hover:text-sky-800"
+                href="http://localhost:5080/swagger"
+                target="_blank"
+                rel="noreferrer"
+              >
+                API Docs
+              </a>
+            ) : null}
           </nav>
         </div>
       </header>
